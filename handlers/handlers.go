@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"html/template"
-	//"groupie-tracker/models"
+	"groupie-tracker/models"
 )
 
 type Env struct {
