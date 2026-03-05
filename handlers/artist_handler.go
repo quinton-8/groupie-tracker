@@ -16,7 +16,7 @@ func (e *Env) IndexHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := e.Templates.ExecuteTemplate(w, "index.html", e.Artists)
+	err := e.Templates.ExecuteTemplate(w, "layout.html", e.Artists)
 	if err != nil {
 		e.ErrorHandler(w, r, http.StatusInternalServerError)
 	}

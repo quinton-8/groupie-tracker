@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func (e *Env) SearchHandler(w http.ResponceWriter, r *http.Request) {
+func (e *Env) SearchHandler(w http.ResponseWriter, r *http.Request) {
 	query := strings.ToLower(r. URL.Query().Get("q"))
 
 	var results []interface{}

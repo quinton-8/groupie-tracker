@@ -1,0 +1,60 @@
+{{define "content"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="details">
+
+    </div>
+    
+</body>
+<script>
+const params = new URLSearchParams(window.location.search)
+const id = params.get("id")
+
+const loadArtist = async function () {
+    let html = ""
+    const details = document.querySelector('.details')
+    const response = await fetch(`http://localhost:8080/artists/${id}`)
+    const data = await response.json()
+    console.log(data)
+    const artist = data
+    const datesLocations = artist.datesLocations
+
+let concertsHTML = ""
+
+Object.entries(datesLocations).forEach(([location, dates]) => {
+
+    concertsHTML += `
+        <div class="concert-location">
+            <h3>${location}</h3>
+            <ul>
+                ${dates.map(date => `<li>${date}</li>`).join("")}
+            </ul>
+        </div>
+    `
+})
+
+    html += `
+    <h1>${artist.name}</h1>
+        <img src="${artist.image}" />
+        <ul>${
+            artist.members.map(mem => {
+            return `<li>${mem}</li>`
+})}
+        </ul>
+        <p><strong>Started In:</strong> ${artist.creationDate}</p>
+        <p><strong>First Album:</strong> ${artist.firstAlbum}</p>`
+    console.log(artist)
+    console.log("Artist ID:", id)
+    details.innerHTML = html + concertsHTML
+}
+
+loadArtist()
+</script>
+</html>
+{{end}}

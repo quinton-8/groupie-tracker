@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Groupie Tracker</title>
+ <style>
+ /* ===== DESIGN SYSTEM ===== */
+ 
+ /* Color Palette */
+ :root {
+ --primary: #6366f1;
+ --primary-dark: #4f46e5;
+ --secondary: #f43f5e;
+ --gray-50: #f9fafb;
+ --gray-100: #f3f4f6;
+ --gray-200: #e5e7eb;
+ --gray-600: #4b5563;
+ --gray-800: #1f2937;
+ --white: #ffffff;
+ --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+ }
+
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ }
+
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+ background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+ min-height: 100vh;
+ color: var(--gray-800);
+ line-height: 1.5;
+ }
+
+ .header {
+ background: var(--white);
+ box-shadow: var(--shadow);
+ padding: 1rem 2rem;
+ position: sticky;
+ top: 0;
+ z-index: 10;
+ }
+
+ .header-content {
+ max-width: 1200px;
+ margin: 0 auto;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 1rem;
+ }
+
+ .logo {
+ font-size: 1.5rem;
+ font-weight: bold;
+ background: linear-gradient(135deg, var(--primary), var(--secondary));
+ -webkit-background-clip: text;
+ background-clip: text;
+ color: transparent;
+ cursor: pointer;
+ }
+
+ .search-container {
+ display: flex;
+ gap: 0.5rem;
+ flex: 1;
+ max-width: 400px;
+ }
+
+ .search-input {
+ flex: 1;
+ padding: 0.75rem 1rem;
+ border: 2px solid var(--gray-200);
+ border-radius: 9999px;
+ font-size: 1rem;
+ transition: all 0.2s;
+ }
+
+ .search-input:focus {
+ outline: none;
+ border-color: var(--primary);
+ box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+ }
+
+ .search-btn {
+ padding: 0.75rem 1.5rem;
+ background: var(--primary);
+ color: var(--white);
+ border: none;
+ border-radius: 9999px;
+ cursor: pointer;
+ font-weight: 500;
+ transition: background 0.2s;
+ }
+
+ .search-btn:hover {
+ background: var(--primary-dark);
+ }
+
+ .filters {
+ display: flex;
+ gap: 0.5rem;
+ flex-wrap: wrap;
+ }
+
+ .filter-btn {
+ padding: 0.5rem 1rem;
+ background: var(--gray-100);
+ border: 1px solid var(--gray-200);
+ border-radius: 9999px;
+ cursor: pointer;
+ font-size: 0.875rem;
+ transition: all 0.2s;
+ }
+
+ .filter-btn:hover {
+ background: var(--gray-200);
+ }
+
+ .filter-btn.active {
+ background: var(--primary);
+ color: var(--white);
+ border-color: var(--primary);
+ }
+
+ .filter-btn:disabled {
+ opacity: 0.5;
+ cursor: not-allowed;
+ }
+
+ .main {
+ max-width: 1200px;
+ margin: 2rem auto;
+ padding: 0 2rem;
+ }
+
+ .back-btn {
+ display: inline-block;
+ margin-bottom: 1rem;
+ padding: 0.5rem 1rem;
+ background: var(--gray-100);
+ border: 1px solid var(--gray-200);
+ border-radius: 9999px;
+ cursor: pointer;
+ font-size: 0.875rem;
+ transition: all 0.2s;
+ }
+
+ .back-btn:hover {
+ background: var(--gray-200);
+ }
+
+ .artist-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+ gap: 2rem;
+ margin-top: 2rem;
+ }
+
+ .artist-card {
+ background: var(--white);
+ border-radius: 1rem;
+ overflow: hidden;
+ box-shadow: var(--shadow);
+ transition: all 0.3s;
+ cursor: pointer;
+ animation: fadeIn 0.5s ease-out;
+ }
+
+ .artist-card:hover {
+ transform: translateY(-4px);
+ box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+ }
+
+ .artist-image {
+ width: 100%;
+ height: 200px;
+ object-fit: cover;
+ background: var(--gray-100);
+ }
+
+ .artist-info {
+ padding: 1.5rem;
+ }
+
+ .artist-name {
+ font-size: 1.5rem;
+ margin-bottom: 0.5rem;
+ color: var(--gray-800);
+ }
+
+ .artist-meta {
+ display: flex;
+ gap: 0.5rem;
+ margin-bottom: 1rem;
+ flex-wrap: wrap;
+ }
+
+ .artist-meta span {
+ background: var(--gray-100);
+ padding: 0.25rem 0.75rem;
+ border-radius: 9999px;
+ font-size: 0.875rem;
+ color: var(--gray-600);
+ }
+
+ /* Detail View */
+ .detail-view {
+ background: var(--white);
+ border-radius: 1rem;
+ padding: 2rem;
+ margin-top: 2rem;
+ box-shadow: var(--shadow);
+ }
+
+ .detail-header {
+ display: flex;
+ gap: 2rem;
+ margin-bottom: 2rem;
+ flex-wrap: wrap;
+ }
+
+ .detail-image {
+ width: 200px;
+ height: 200px;
+ object-fit: cover;
+ border-radius: 1rem;
+ background: var(--gray-100);
+ }
+
+ .detail-title {
+ font-size: 2.5rem;
+ color: var(--gray-800);
+ margin-bottom: 0.5rem;
+ }
+
+ .detail-section {
+ margin-bottom: 2rem;
+ }
+
+ .detail-section h3 {
+ color: var(--primary);
+ margin-bottom: 1rem;
+ font-size: 1.25rem;
+ }
+
+ .detail-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+ gap: 1rem;
+ }
+
+ .detail-item {
+ background: var(--gray-50);
+ padding: 0.75rem;
+ border-radius: 0.5rem;
+ font-size: 0.95rem;
+ }
+
+ .location-group {
+ margin-bottom: 1.5rem;
+ }
+
+ .location-name {
+ font-weight: 600;
+ color: var(--primary);
+ margin-bottom: 0.5rem;
+ text-transform: capitalize;
+ }
+
+ .date-badge {
+ display: inline-block;
+ background: var(--gray-100);
+ padding: 0.25rem 0.75rem;
+ border-radius: 9999px;
+ font-size: 0.85rem;
+ margin: 0.25rem;
+ border: 1px solid var(--gray-200);
+ }
+
+ .members-list {
+ list-style: none;
+ }
+
+ .members-list li {
+ padding: 0.5rem;
+ background: var(--gray-50);
+ border-radius: 0.5rem;
+ margin-bottom: 0.5rem;
+ }
+
+ .loading {
+ text-align: center;
+ padding: 3rem;
+ color: var(--gray-600);
+ }
+
+ .loading::after {
+ content: '';
+ display: inline-block;
+ width: 1rem;
+ height: 1rem;
+ border: 2px solid var(--gray-400);
+ border-top-color: var(--primary);
+ border-radius: 50%;
+ animation: spin 0.8s linear infinite;
+ margin-left: 0.5rem;
+ }
+
+ .error {
+ background: #fee2e2;
+ color: #991b1b;
+ padding: 1rem;
+ border-radius: 0.5rem;
+ margin: 1rem 0;
+ text-align: center;
+ }
+
+ @keyframes fadeIn {
+ from { opacity: 0; transform: translateY(20px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+
+ @keyframes spin {
+ to { transform: rotate(360deg); }
+ }
+
+ @media (max-width: 768px) {
+ .header-content {
+ flex-direction: column;
+ align-items: stretch;
+ }
+ 
+ .search-container {
+ max-width: 100%;
+ }
+ 
+ .filters {
+ justify-content: center;
+ }
+
+ .detail-header {
+ flex-direction: column;
+ align-items: center;
+ text-align: center;
+ }
+ }
+ </style>
+</head>
+<body>
+ <header class="header">
+ <div class="header-content">
+ <div class="logo" onclick="resetToHome()">Groupie Tracker</div>
+ 
+ <div class="search-container">
+ <input type="text" class="search-input" id="searchInput" placeholder="Search artists, members...">
+ <button class="search-btn" id="searchBtn">Search</button>
+ </div>
+ 
+ <div class="filters" id="globalFilters">
+ <button class="filter-btn active" data-filter="all">All</button>
+ <button class="filter-btn" data-filter="70s">70s</button>
+ <button class="filter-btn" data-filter="80s">80s</button>
+ <button class="filter-btn" data-filter="90s">90s</button>
+ <button class="filter-btn" data-filter="00s">00s</button>
+ </div>
+ </div>
+ </header>
+
+ <main class="main">
+ <div id="backButton" style="display: none;">
+ <button class="back-btn" onclick="resetToHome()">← Back to All Artists</button>
+ </div>
+ <div id="artistGrid" class="artist-grid"></div>
+ <div id="detailView" class="detail-view" style="display: none;"></div>
+ <div id="loading" class="loading">Loading artists...</div>
+ <div id="error" class="error" style="display: none;"></div>
+ </main>
+
+ <script>
+ // ===== STATE MANAGEMENT =====
+ const API_BASE = 'http://localhost:8080';
+ let allArtists = [];
+ let currentFilter = 'all';
+ let searchTerm = '';
+ let selectedArtist = null;
+ let activeDetailFilter = 'all'; // 'all', 'members', 'locations', 'dates'
+
+ // ===== UI COMPONENTS =====
+ const artistGrid = document.getElementById('artistGrid');
+ const detailView = document.getElementById('detailView');
+ const backButton = document.getElementById('backButton');
+ const loadingEl = document.getElementById('loading');
+ const errorEl = document.getElementById('error');
+ const searchInput = document.getElementById('searchInput');
+ const searchBtn = document.getElementById('searchBtn');
+ const globalFilters = document.getElementById('globalFilters');
+
+ // ===== HELPER FUNCTIONS =====
+ function showLoading() {
+ loadingEl.style.display = 'block';
+ artistGrid.style.display = 'none';
+ detailView.style.display = 'none';
+ backButton.style.display = 'none';
+ errorEl.style.display = 'none';
+ }
+
+ function hideLoading() {
+ loadingEl.style.display = 'none';
+ }
+
+ function showError(message) {
+ errorEl.textContent = message;
+ errorEl.style.display = 'block';
+ artistGrid.style.display = 'none';
+ detailView.style.display = 'none';
+ loadingEl.style.display = 'none';
+ }
+
+ function showArtistGrid() {
+ artistGrid.style.display = 'grid';
+ detailView.style.display = 'none';
+ backButton.style.display = 'none';
+ globalFilters.style.display = 'flex';
+ }
+
+ function showArtistDetail() {
+ artistGrid.style.display = 'none';
+ detailView.style.display = 'block';
+ backButton.style.display = 'block';
+ globalFilters.style.display = 'none';
+ }
+
+ function resetToHome() {
+ selectedArtist = null;
+ activeDetailFilter = 'all';
+ renderArtists(allArtists);
+ showArtistGrid();
+ }
+
+ function formatLocation(location) {
+ return location.replace(/-/g, ' ').replace(/_/g, ' ');
+ }
+
+ // ===== FETCH ARTISTS =====
+ async function fetchArtists() {
+ showLoading();
+ try {
+ const response = await fetch(`${API_BASE}/artists`);
+ if (!response.ok) throw new Error(`HTTP ${response.status}`);
+ allArtists = await response.json();
+ renderArtists(allArtists);
+ } catch (err) {
+ showError('Failed to load artists.');
+ console.error('Error:', err);
+ } finally {
+ hideLoading();
+ }
+ }
+
+ // ===== FETCH SINGLE ARTIST DETAILS =====
+ async function fetchArtistDetails(id) {
+ try {
+ const response = await fetch(`${API_BASE}/artists/${id}`);
+ if (!response.ok) throw new Error(`HTTP ${response.status}`);
+ return await response.json();
+ } catch (err) {
+ console.error('Error fetching artist details:', err);
+ return null;
+ }
+ }
+
+ // ===== RENDER ARTIST DETAIL VIEW =====
+ async function renderArtistDetail(artistId) {
+ showLoading();
+ try {
+ const fullArtist = await fetchArtistDetails(artistId);
+ if (!fullArtist) throw new Error('Failed to load artist details');
+
+ let content = `
+ <div class="detail-header">
+ <img src="${fullArtist.image}" alt="${fullArtist.name}" class="detail-image" onerror="this.src='https://via.placeholder.com/300x300?text=${fullArtist.name}'">
+ <div>
+ <h2 class="detail-title">${fullArtist.name}</h2>
+ <div class="artist-meta">
+ <span>Formed: ${fullArtist.creationDate}</span>
+ <span>First Album: ${fullArtist.firstAlbum}</span>
+ <span>Members: ${fullArtist.members.length}</span>
+ </div>
+ <div class="filters" style="margin-top: 1rem;">
+ <button class="filter-btn ${activeDetailFilter === 'all' ? 'active' : ''}" onclick="filterDetail('all', ${artistId})">All</button>
+ <button class="filter-btn ${activeDetailFilter === 'members' ? 'active' : ''}" onclick="filterDetail('members', ${artistId})">Members</button>
+ <button class="filter-btn ${activeDetailFilter === 'locations' ? 'active' : ''}" onclick="filterDetail('locations', ${artistId})">Locations</button>
+ <button class="filter-btn ${activeDetailFilter === 'dates' ? 'active' : ''}" onclick="filterDetail('dates', ${artistId})">Dates</button>
+ </div>
+ </div>
+ </div>
+ `;
+
+ // Add filtered content based on active filter
+ if (activeDetailFilter === 'members' || activeDetailFilter === 'all') {
+ content += `
+ <div class="detail-section">
+ <h3>Members</h3>
+ <div class="detail-grid">
+ ${fullArtist.members.map(m => `
+ <div class="detail-item">${m}</div>
+ `).join('')}
+ </div>
+ </div>
+ `;
+ }
+
+ if (activeDetailFilter === 'locations' || activeDetailFilter === 'all') {
+ content += `
+ <div class="detail-section">
+ <h3>Tour Locations</h3>
+ <div class="detail-grid">
+ ${Object.keys(fullArtist.datesLocations || {}).map(loc => `
+ <div class="detail-item">${formatLocation(loc)}</div>
+ `).join('')}
+ </div>
+ </div>
+ `;
+ }
+
+ if (activeDetailFilter === 'dates' || activeDetailFilter === 'all') {
+ content += `
+ <div class="detail-section">
+ <h3>Tour Dates by Location</h3>
+ ${Object.entries(fullArtist.datesLocations || {}).map(([location, dates]) => `
+ <div class="location-group">
+ <div class="location-name">${formatLocation(location)}</div>
+ <div>
+ ${dates.map(date => `
+ <span class="date-badge">${date}</span>
+ `).join('')}
+ </div>
+ </div>
+ `).join('')}
+ </div>
+ `;
+ }
+
+ detailView.innerHTML = content;
+ showArtistDetail();
+ } catch (err) {
+ showError('Error loading artist details');
+ console.error(err);
+ } finally {
+ hideLoading();
+ }
+ }
+
+ // ===== FILTER DETAIL VIEW =====
+ window.filterDetail = function(filter, artistId) {
+ activeDetailFilter = filter;
+ renderArtistDetail(artistId);
+ };
+
+ // ===== RENDER ARTIST CARD (Grid View) =====
+ function renderArtistCard(artist) {
+ const card = document.createElement('div');
+ card.className = 'artist-card';
+ 
+ card.innerHTML = `
+ <img src="${artist.image}" alt="${artist.name}" class="artist-image" onerror="this.src='https://via.placeholder.com/300x300?text=${artist.name}'">
+ <div class="artist-info">
+ <h3 class="artist-name">${artist.name}</h3>
+ <div class="artist-meta">
+ <span>Formed: ${artist.creationDate}</span>
+ <span>Album: ${artist.firstAlbum}</span>
+ <span>Members: ${artist.members.length}</span>
+ </div>
+ </div>
+ `;
+ 
+ card.addEventListener('click', () => {
+ selectedArtist = artist.id;
+ renderArtistDetail(artist.id);
+ });
+ 
+ return card;
+ }
+
+ // ===== RENDER ALL ARTISTS (Grid View) =====
+ function renderArtists(artists) {
+ artistGrid.innerHTML = '';
+ 
+ artists.forEach(artist => {
+ artistGrid.appendChild(renderArtistCard(artist));
+ });
+ 
+ if (artists.length === 0) {
+ artistGrid.innerHTML = '<div class="error" style="display: block;">No artists match your search/filter</div>';
+ }
+ 
+ showArtistGrid();
+ }
+
+ // ===== FILTER ARTISTS (Global Search/Decade) =====
+ function filterArtists() {
+ let filtered = allArtists;
+ 
+ if (currentFilter !== 'all') {
+ const yearMap = {
+ '70s': [1970, 1979],
+ '80s': [1980, 1989],
+ '90s': [1990, 1999],
+ '00s': [2000, 2009]
+ };
+ const [start, end] = yearMap[currentFilter] || [0, 9999];
+ filtered = filtered.filter(a => a.creationDate >= start && a.creationDate <= end);
+ }
+ 
+ if (searchTerm) {
+ const term = searchTerm.toLowerCase();
+ filtered = filtered.filter(a => 
+ a.name.toLowerCase().includes(term) ||
+ a.members.some(m => m.toLowerCase().includes(term))
+ );
+ }
+ 
+ renderArtists(filtered);
+ }
+
+ // ===== SETUP FILTER BUTTONS =====
+ document.querySelectorAll('.filter-btn').forEach(btn => {
+ btn.addEventListener('click', () => {
+ if (!selectedArtist) { // Only handle global filters when not in detail view
+ document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+ btn.classList.add('active');
+ currentFilter = btn.dataset.filter;
+ filterArtists();
+ }
+ });
+ });
+
+ // ===== SETUP SEARCH =====
+ function performSearch() {
+ if (!selectedArtist) {
+ searchTerm = searchInput.value;
+ filterArtists();
+ }
+ }
+ 
+ searchBtn.addEventListener('click', performSearch);
+ searchInput.addEventListener('keyup', (e) => {
+ if (e.key === 'Enter') performSearch();
+ });
+
+ // ===== INITIAL LOAD =====
+ fetchArtists();
+
+ // ===== CHECK SERVER CONNECTION =====
+ setInterval(async () => {
+ try {
+ await fetch(`${API_BASE}/artists`, { method: 'HEAD' });
+ errorEl.style.display = 'none';
+ } catch {
+ showError('Lost connection to server. Make sure it\'s running on port 8080.');
+ }
+ }, 30000);
+ </script>
+</body>
+</html>
+
+<!-- {{define "layout"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groupie Trackers</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/"><h1>GROUPIE TRACKERS</h1></a>
+            <input type="text" id="search-bar" placeholder="Search artists...">
+        </nav>
+    </header>
+
+    <main>
+        {{template "content" .}}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Groupie Trackers Project</p>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
+{{end}} -->
